@@ -1,0 +1,68 @@
+name: Stage Publish to npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Run npm stage publish with --dry-run"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-stage-publish
+  cancel-in-progress: false
+
+jobs:
+  stage-publish:
+    name: Stage publish package to npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: "npm"
+          cache-dependency-path: "**/package-lock.json"
+
+      - name: Verify release tag matches package.json version
+        if: ${{ github.event_name == 'release' }}
+        env:
+          TAG_NAME: ${{ github.event.release.tag_name }}
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          if [ "${TAG_NAME}" != "v${PKG_VERSION}" ]; then
+            echo "Release tag (${TAG_NAME}) does not match package.json version (v${PKG_VERSION})" >&2
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Stage publish to npm (dry-run)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
+        run: npm stage publish --provenance --access public --dry-run
+
+      - name: Stage publish to npm
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry-run }}
+        run: npm stage publish --provenance --access public
