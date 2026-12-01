@@ -6,13 +6,17 @@
 - [github:juner/json-seq-stream/releases/tag/v2.0.2](https://github.com/juner/json-seq-stream/releases/tag/v2.0.2)
 
 - release
-  - 2026/11/19
+  - 2026/12/01
 
 - new feature
   - `parseJsonResponse<T>` / `detectJsonStreamFormat`
     - Support `+json-seq` structured syntax suffix (`application/*+json-seq`, RFC 8091) as `"json-seq"`
     - Support `+jsonl` and `+ndjson` structured syntax suffixes (`application/*+jsonl`, `application/*+ndjson`) as `"jsonl"`
     - Support `application/json` and `application/*+json` as `"json"` format, parsing the entire response body (including pretty-printed multi-line JSON) as a 1-item stream
+
+- dev
+  - Add GitHub Actions workflow (`.github/workflows/publish.yml`) for npm Staged Publishing (`npm stage publish`) with OIDC Trusted Publishing and provenance
+  - Configure `publishConfig` (`access: "public"`, `provenance: true`) in `package.json`
 
 
 ## v2.0.1

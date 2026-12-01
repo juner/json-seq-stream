@@ -58,6 +58,10 @@
     "url": "https://github.com/juner/json-seq-stream/issues"
   },
   "homepage": "https://github.com/juner/json-seq-stream#readme",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@eslint/json": "^2.1.1",
